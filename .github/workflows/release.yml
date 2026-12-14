@@ -1,0 +1,62 @@
+name: Package Codi
+on:
+  push:
+    tags: ['v1.0.0']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: win
+            file: Codi-Setup.exe
+          - os: macos-latest
+            target: mac
+            file: Codi.dmg
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v1.0.0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run win
+        if: matrix.target == 'win'
+      - run: npm run mac -- -c.mac.identity=-
+        if: matrix.target == 'mac'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: release/${{ matrix.file }}
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+  attach:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: installers
+          merge-multiple: true
+      - name: Attach both installers to the existing release draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          draft=$(gh release view v1.0.0 --json isDraft --jq .isDraft)
+          if [ "$draft" != true ]; then exit 1; fi
+          gh release upload v1.0.0 installers/Codi-Setup.exe installers/Codi.dmg --clobber
