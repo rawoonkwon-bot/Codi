@@ -15,7 +15,7 @@
 | Windows x64 | `Codi-Setup.exe` | 실행해 사용자 계정에 설치한 뒤 시작 메뉴에서 Codi를 엽니다. |
 | macOS Intel 및 Apple Silicon | `Codi.dmg` | 디스크 이미지를 열고 Codi를 응용 프로그램 폴더로 복사한 다음 실행합니다. |
 
-이번 파일은 Linux에서 교차 빌드했습니다. Windows 게시자 서명과 Apple Developer ID 서명·공증은 없습니다. Mac에는 로컬 애드혹 서명을 적용했습니다. SmartScreen이나 Gatekeeper가 경고하거나 실행을 차단할 수 있습니다. 공개 배포 전 해당 OS에서 서명·공증과 설치 검증을 권장합니다. 업데이트와 제거 전에는 트레이나 메뉴 막대에서 Codi를 종료하세요.
+GitHub 릴리스는 Windows와 macOS 빌드 머신에서 패키징합니다. Linux 교차 빌드 방법도 아래에 기록했습니다. Windows 게시자 서명과 Apple Developer ID 서명·공증은 없습니다. Mac에는 로컬 애드혹 서명을 적용했습니다. SmartScreen이나 Gatekeeper가 경고하거나 실행을 차단할 수 있습니다. 다른 컴퓨터에 배포하기 전에 해당 OS에서 서명·공증과 설치 검증을 권장합니다. 업데이트와 제거 전에는 트레이나 메뉴 막대에서 Codi를 종료하세요.
 
 ## 함께 지내기
 
