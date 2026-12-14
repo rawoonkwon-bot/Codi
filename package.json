@@ -1,0 +1,62 @@
+{
+  "name": "codi",
+  "productName": "Codi",
+  "version": "1.0.0",
+  "description": "Your little coding buddy.",
+  "author": "Codi",
+  "private": true,
+  "main": "dist/main/index.js",
+  "scripts": {
+    "build": "tsc && vite build && node tools/icons.mjs",
+    "start": "npm run build && electron .",
+    "win": "npm run build && electron-builder --win nsis --x64 --publish never",
+    "mac": "npm run build && electron-builder --mac dmg --universal --publish never"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/node": "^24.0.0",
+    "@types/ws": "^8.18.2",
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0",
+    "prettier": "^3.10.3",
+    "typescript": "~5.9.3",
+    "vite": "8.4.3"
+  },
+  "build": {
+    "appId": "dev.codi.buddy",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": "nsis"
+    },
+    "nsis": {
+      "artifactName": "Codi-Setup.exe",
+      "oneClick": true,
+      "perMachine": false
+    },
+    "mac": {
+      "icon": "build/icon.icns",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "category": "public.app-category.developer-tools"
+    },
+    "dmg": {
+      "artifactName": "Codi.dmg",
+      "title": "Codi"
+    }
+  },
+  "dependencies": {
+    "ws": "^8.23.2"
+  }
+}
