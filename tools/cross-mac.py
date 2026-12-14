@@ -70,4 +70,18 @@ with tempfile.TemporaryDirectory() as temp:
     run('dmg','build',raw,'release/Codi.dmg')
     out = Path('release/mac-universal')
     out.mkdir(exist_ok=True)
-    shutil.copytree(dest, out / 'Codi.app', symlinks=True, dirs_exist_ok=True)
+    # Never merge bundle directories. Framework symlinks and old signatures
+    # from the previous build must not become part of the new bundle.
+    bundle = out / 'Codi.app'
+    with tempfile.TemporaryDirectory(dir=out) as staging:
+        fresh = Path(staging) / 'Codi.app'
+        previous = Path(staging) / 'previous.app'
+        shutil.copytree(dest, fresh, symlinks=True)
+        if bundle.exists():
+            bundle.rename(previous)
+        try:
+            fresh.rename(bundle)
+        except OSError:
+            if previous.exists():
+                previous.rename(bundle)
+            raise
