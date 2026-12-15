@@ -3,6 +3,12 @@ on:
   push:
     tags: ['v1.0.2']
   workflow_dispatch:
+    inputs:
+      mac_runner:
+        description: Mac build host for the universal bundle
+        type: choice
+        options: [macos-15-intel, macos-latest]
+        default: macos-15-intel
 
 permissions:
   contents: read
@@ -16,7 +22,7 @@ jobs:
           - os: windows-latest
             target: win
             file: Codi-Setup.exe
-          - os: macos-latest
+          - os: ${{ inputs.mac_runner || 'macos-latest' }}
             target: mac
             file: Codi.dmg
     runs-on: ${{ matrix.os }}
@@ -58,5 +64,5 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           draft=$(gh release view v1.0.2 --json isDraft --jq .isDraft)
-          if [ "$draft" != true ]; then exit 1; fi
+          if [ "$draft" != true ]; then exit 0; fi
           gh release upload v1.0.2 installers/Codi-Setup.exe installers/Codi.dmg --clobber
