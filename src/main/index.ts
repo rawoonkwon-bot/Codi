@@ -1,4 +1,14 @@
-import { app, BrowserWindow, ipcMain, Menu, nativeImage, screen, Tray, powerMonitor } from 'electron'
+import {
+  app,
+  BrowserWindow,
+  dialog,
+  ipcMain,
+  Menu,
+  nativeImage,
+  screen,
+  Tray,
+  powerMonitor,
+} from 'electron'
 import { readFileSync, writeFileSync, renameSync } from 'node:fs'
 import path from 'node:path'
 import {
@@ -10,12 +20,53 @@ import {
   type Event,
   type Feed,
 } from '../shared'
-import { autostart, openCodex } from './platform'
+import { autostart, openCodex, selectedCli } from './platform'
 import { Monitor } from './codex'
 
 const mac = process.platform === 'darwin'
 const file = path.join(app.getPath('userData'), 'nest.json')
 const prefs = { ...defaults }
+// This location can only be changed through a main-process file dialog.
+let cliPath = ''
+let choosing = false
+function reconnect() {
+  monitor.configure(prefs.integration, prefs.port, cliPath)
+}
+function useCli(location: string) {
+  cliPath = location
+  prefs.port = 0
+  reconnect()
+  later()
+  broadcast()
+}
+async function chooseCli(win: BrowserWindow) {
+  if (choosing) return
+  choosing = true
+  try {
+    const result = await dialog.showOpenDialog(win, {
+      title: '신뢰하는 Codex CLI 실행 파일 선택',
+      buttonLabel: '선택 후 연결',
+      properties: ['openFile', 'showHiddenFiles'],
+      filters:
+        process.platform === 'win32'
+          ? [{ name: 'Codex CLI', extensions: ['exe', 'cmd', 'ps1'] }]
+          : undefined,
+    })
+    if (result.canceled || win.isDestroyed()) return
+    const exe = selectedCli(result.filePaths[0])
+    if (exe) useCli(exe)
+    else
+      notice(
+        mac
+          ? 'codex 실행 파일이나 Codex.app을 선택해 주세요.'
+          : 'codex.exe 또는 npm의 codex.cmd를 선택해 주세요.',
+      )
+  } catch {
+    notice('파일을 선택할 수 없어요.')
+  } finally {
+    choosing = false
+  }
+}
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, Math.round(n)))
 let pos: Point, layout: Layout
 let feed: Feed = { mode: 'off', jobs: [], detail: '' }
@@ -41,6 +92,7 @@ function restore() {
   try {
     const saved = JSON.parse(readFileSync(file, 'utf8'))
     apply(saved.prefs)
+    if (typeof saved.cliPath === 'string' && path.isAbsolute(saved.cliPath)) cliPath = saved.cliPath
     if (Number.isSafeInteger(saved.pos?.x) && Number.isSafeInteger(saved.pos?.y)) pos = saved.pos
   } catch {}
   if (app.isPackaged && (mac || process.platform === 'win32'))
@@ -50,7 +102,7 @@ function save() {
   clearTimeout(saveTimer)
   if (!pos) return
   try {
-    writeFileSync(file + '.tmp', JSON.stringify({ prefs, pos }), { mode: 0o600 })
+    writeFileSync(file + '.tmp', JSON.stringify({ prefs, pos, cliPath }), { mode: 0o600 })
     renameSync(file + '.tmp', file)
   } catch {
     notice('설정을 저장하지 못했어요.')
@@ -64,7 +116,7 @@ function send(win: BrowserWindow | undefined, event: Event) {
   if (win && !win.isDestroyed() && !win.webContents.isDestroyed()) win.webContents.send('buddy', event)
 }
 function broadcast() {
-  const msg: Event = { type: 'state', state: { prefs, layout, feed } }
+  const msg: Event = { type: 'state', state: { prefs, layout, feed, manualCli: !!cliPath } }
   send(duck, msg)
   send(panel, msg)
 }
@@ -187,8 +239,7 @@ function configure(patch: Partial<Settings>) {
     top()
     panel?.setAlwaysOnTop(prefs.top)
   }
-  if (old.integration !== prefs.integration || old.port !== prefs.port)
-    monitor.configure(prefs.integration, prefs.port)
+  if (old.integration !== prefs.integration || old.port !== prefs.port) reconnect()
   later()
   menu()
   broadcast()
@@ -308,7 +359,7 @@ function start() {
   powerMonitor.on('resume', () => {
     release()
     place(pos)
-    monitor.configure(prefs.integration, prefs.port)
+    reconnect()
   })
   ipcMain.on('codi', (e, a: Action) => {
     const pet = e.sender === duck.webContents
@@ -354,8 +405,14 @@ function start() {
           if (pos.x !== x) send(duck, { type: 'edge' })
         }
         break
+      case 'chooseCli':
+        if (!pet && panel) void chooseCli(panel)
+        break
+      case 'autoCli':
+        if (!pet) useCli('')
+        break
       case 'reconnect':
-        monitor.configure(prefs.integration, prefs.port)
+        reconnect()
         break
       case 'codex': {
         const id = feed.jobs.find((j) => j.id === a.id)?.id
@@ -368,7 +425,7 @@ function start() {
   })
   load(duck, 'pet')
   track()
-  monitor.configure(prefs.integration, prefs.port)
+  reconnect()
 }
 if (!app.requestSingleInstanceLock()) app.quit()
 else {

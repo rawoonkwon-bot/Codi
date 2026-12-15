@@ -51,10 +51,17 @@ function panel() {
     <section>
       ${toggle('integration', 'Codex 연동')}
       <div id="linkOptions" hidden>
-        <p id="detail"></p>
-        <div class="portline"><label>로컬 포트 <input id="port" type="number" placeholder="자동" min="1" max="65535"></label>
-        <button id="reconnect">${resetIcon} 다시 연결</button></div>
-        <p>비워 두면 Codex CLI를 사용해요. 포트는 신뢰하는 로컬 App Server가 있을 때만 입력하세요.</p>
+        <p id="detail" role="status"></p>
+        <div class="portline">
+          <button id="autoCli">자동 찾기</button>
+          <button id="chooseCli">CLI 직접 선택</button>
+          <button id="reconnect">${resetIcon} 다시 연결</button>
+        </div>
+        <details id="advanced">
+          <summary>고급 설정 · 로컬 서버</summary>
+          <label>로컬 포트 <input id="port" type="number" placeholder="자동" min="1" max="65535"></label>
+          <p>직접 실행한 App Server에만 포트를 입력하세요. 기본값은 비어 있어요.</p>
+        </details>
       </div>
       ${toggle('celebrate', '작업 완료 댄스')}
       ${toggle('sound', '완료 소리')}
@@ -86,7 +93,7 @@ function panel() {
   port.onkeydown = (e) => {
     if (e.key === 'Enter') port.blur()
   }
-  for (const type of ['close', 'reset', 'quit', 'reconnect'] as const)
+  for (const type of ['close', 'reset', 'quit', 'reconnect', 'chooseCli', 'autoCli'] as const)
     $(type).onclick = () => send({ type })
   document.onkeydown = (e) => {
     if (e.key === 'Escape') send({ type: 'close' })
@@ -110,7 +117,9 @@ function panel() {
       el.setAttribute('aria-pressed', String(Number(el.dataset.f) === prefs.frequency))
     $('linkOptions').hidden = !prefs.integration
     $('connection').textContent = connections[feed.mode]
-    $('detail').textContent = feed.detail
+    $('detail').textContent =
+      (prefs.port ? '포트 연결 · ' : event.state.manualCli ? '직접 선택 · ' : '') + feed.detail
+    if (prefs.port && !port.matches(':focus')) $('advanced').setAttribute('open', '')
     if (document.activeElement !== port) port.value = prefs.port ? String(prefs.port) : ''
   }
 }

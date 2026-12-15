@@ -372,7 +372,7 @@ input[type='range'] {
 .portline {
   margin: 6px 0;
 }
-.portline input {
+#advanced input {
   padding: 4px 7px;
   border-radius: 6px;
   border: 1px solid var(--edge);
@@ -380,7 +380,26 @@ input[type='range'] {
   cursor: text;
 }
 .portline button {
+  font-size: 12px;
+  padding: 7px 8px;
+  background: #f5f2ec;
+}
+.portline #reconnect {
   background: #fff1c9;
+}
+#advanced summary {
+  cursor: pointer;
+  color: #80725f;
+  padding: 5px 0;
+}
+#advanced label {
+  display: block;
+  margin: 5px 0;
+}
+#linkOptions #detail {
+  color: #55472d;
+  line-height: 1.55;
+  font-size: 12px;
 }
 footer {
   margin-top: 14px;

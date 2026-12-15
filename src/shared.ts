@@ -21,7 +21,7 @@ export type Feed = {
   jobs: Job[]
   detail: string
 }
-export type State = { prefs: Settings; layout: Layout; feed: Feed }
+export type State = { prefs: Settings; layout: Layout; feed: Feed; manualCli: boolean }
 export type Event =
   | { type: 'state'; state: State }
   | { type: 'cursor'; x: number; y: number }
@@ -29,7 +29,19 @@ export type Event =
   | { type: 'drop' | 'success' | 'edge' }
   | { type: 'notice'; text: string }
 export type Action =
-  | { type: 'ready' | 'grab' | 'release' | 'settings' | 'quit' | 'reset' | 'reconnect' | 'close' }
+  | {
+      type:
+        | 'ready'
+        | 'grab'
+        | 'release'
+        | 'settings'
+        | 'quit'
+        | 'reset'
+        | 'reconnect'
+        | 'chooseCli'
+        | 'autoCli'
+        | 'close'
+    }
   | { type: 'hit'; on: boolean }
   | { type: 'step'; dx: number }
   | { type: 'save'; patch: Partial<Settings> }
