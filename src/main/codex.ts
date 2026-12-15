@@ -152,7 +152,7 @@ class Link {
       })
     }
     await this.ask('initialize', {
-      clientInfo: { name: 'codi', title: 'Codi', version: '1.0.0' },
+      clientInfo: { name: 'codi', title: 'Codi', version: '1.0.1' },
       capabilities: null,
     })
     this.sendLine(JSON.stringify({ method: 'initialized' }))

@@ -1,3 +1,4 @@
+import { sleepAnimation } from './sleep'
 import type { Settings, Feed, Action } from '../shared'
 
 type Motion =
@@ -43,6 +44,7 @@ export function animator(svg: SVGSVGElement, send: (a: Action) => void) {
   const parts = Object.fromEntries(
     [...svg.querySelectorAll<SVGElement>('[id]')].map((el) => [el.id, el]),
   )
+  const nap = sleepAnimation(parts)
   const show = (id: string, on: boolean) =>
     parts[id].setAttribute('visibility', on ? 'visible' : 'hidden')
   const set = (id: string, tx: string) => parts[id].setAttribute('transform', tx)
@@ -71,6 +73,8 @@ export function animator(svg: SVGSVGElement, send: (a: Action) => void) {
   let drawing = false
   const occupied = () => ['drag', 'land', 'sulk'].includes(mode)
   function enter(next: Motion, duration: number) {
+    if (mode === 'sleep') nap.end()
+    if (next === 'sleep') nap.start()
     mode = next
     since = performance.now()
     span = duration
@@ -125,6 +129,10 @@ export function animator(svg: SVGSVGElement, send: (a: Action) => void) {
     advance(now)
     const t = Math.max(0, (now - since) / 1000),
       u = clamp((t * 1000) / span)
+    if (mode === 'sleep') {
+      nap.draw(t, span / 1000)
+      return
+    }
     const ease = smooth(t * 3.6) * smooth(((1 - u) * span) / 310)
     if (now > blink + 180) blink = now + rand(2200, 6900)
     const shutter = now < blink ? 1 : 1 - 0.98 * sin(PI * clamp((now - blink) / 180))
@@ -138,7 +146,6 @@ export function animator(svg: SVGSVGElement, send: (a: Action) => void) {
     let left = 0,
       right = 0,
       leg = 0,
-      feetY = 0,
       propX = 49,
       propY = 105,
       propAngle = 0,
@@ -165,17 +172,6 @@ export function animator(svg: SVGSVGElement, send: (a: Action) => void) {
         left = 104 * ease
         right = -113 * ease
         closed = true
-        break
-      case 'sleep':
-        h = 1 - ease * (0.39 + 0.022 * sin(t * 3))
-        w = 1 + 0.09 * ease
-        y = 8 * ease
-        feetY = -18 * ease
-        faceY = 14 * ease
-        closed = true
-        angle = -4 * ease
-        set('snooze', move((t % 2) * 6, (-t % 2) * 8))
-        parts.snooze.style.opacity = String(ease * sin((PI * (t % 2)) / 2))
         break
       case 'roll':
         angle = direction * 360 * smooth(u)
@@ -284,10 +280,9 @@ export function animator(svg: SVGSVGElement, send: (a: Action) => void) {
     show('glasses', mode === 'glasses' && ease > 0.1)
     set('far', pivot(102, 230, left))
     set('near', pivot(265, 242, right))
-    set('leftLeg', move(0, feetY) + pivot(115, 305, leg))
-    set('rightLeg', move(0, feetY) + pivot(247, 309, -leg))
+    set('leftLeg', pivot(115, 305, leg))
+    set('rightLeg', pivot(247, 309, -leg))
     show('marks', (mode === 'drag' && t < 0.5) || mode === 'wave' || mode === 'oops')
-    show('snooze', mode === 'sleep')
     show('sparks', mode === 'dance')
     for (const id of ['coffee', 'robot', 'laptop']) show(id, mode === id)
     set('extra', move(propX, propY + (1 - ease) * 21) + `scale(${scale}) rotate(${propAngle} 32 26)`)
@@ -311,12 +306,17 @@ export function animator(svg: SVGSVGElement, send: (a: Action) => void) {
     drawing = true
     draw(now)
     drawing = false
-    const slow = (mode === 'idle' || mode === 'sleep') && Math.abs(now - blink) > 220
+    const elapsed = now - since
+    // Retain smooth blinks, tucking, wing twitches and waking up.
+    const slow =
+      mode === 'sleep'
+        ? elapsed > 3400 && elapsed < span - 2350 && Math.abs(elapsed - span * 0.59) > 430
+        : mode === 'idle' && Math.abs(now - blink) > 220
     timer = window.setTimeout(
       () => {
         frame = requestAnimationFrame(loop)
       },
-      slow ? 104 : mode === 'drag' ? 0 : 19,
+      slow ? (mode === 'sleep' ? 50 : 104) : mode === 'drag' ? 0 : 19,
     )
   }
   function wake() {

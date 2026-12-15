@@ -43,9 +43,13 @@
         </g>
       </g>
       <g id="near">
-        <path stroke="none" d="M268.5 233.1 L275.1 233.9 L280 249.6 L276.1 255 L264 255Z"/>
-        <path d="M271.6 233.2 Q279.9 239.9 285.4 248.3 Q291.8 258.5 286.8 259.5 Q281.6 259.8 273.6 255.1"/>
+        <path id="wingSeam" stroke="none" d="M268.5 233.1 L275.1 233.9 L280 249.6 L276.1 255 L264 255Z"/>
+        <path id="wingTip" d="M271.6 233.2 Q279.9 239.9 285.4 248.3 Q291.8 258.5 286.8 259.5 Q281.6 259.8 273.6 255.1 Q273.6 255.1 273.6 255.1"/>
       </g>
     </g>
+  </g>
+  <g id="snooze" visibility="hidden" fill="none" stroke-width="3.5">
+    <path id="smallZ" d="M-5 -5 Q-1 -6 5 -5 L-4 5 Q1 4.1 6 5"/>
+    <path id="largeZ" d="M-7 -7 Q-2 -8 7 -7 Q-1 1 -6 8 L8 7"/>
   </g>
 </svg>

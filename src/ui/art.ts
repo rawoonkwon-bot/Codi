@@ -63,9 +63,6 @@ export function petArt() {
       <path d="M24 29 Q24 43 34 44 Q24 45 22 58 Q20 46 12 45 Q22 42 24 29Z"/>
       <path d="M165 7 Q167 20 178 22 Q167 23 166 35 Q164 25 154 22 Q163 20 165 7Z"/>
     </g>
-    <g id="snooze" visibility="hidden" fill="none" stroke-width="4">
-      <path d="M131 50 l9 -1 -8 12 11 -1 M148 29 l15 -2 -13 19 16 -2"/>
-    </g>
     <g id="dream" stroke-width="3.7">
       <path id="dot1" d="M126 8 q-1 -6 5 -6 q6 1 4 6 q-2 5 -9 0Z"/>
       <path id="dot2" d="M130 -6 q-4 -9 5 -10 q8 -1 8 7 q0 10 -13 3Z"/>
